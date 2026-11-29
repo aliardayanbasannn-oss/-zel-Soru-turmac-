@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ÖZEL SORUŞTURMACI – Vaka No: 20-EV | Kilitli Kapı</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            noir: {
+              bg: '#050608',
+              panel: '#080D18',
+              card: '#0D1424',
+              border: '#1B263B',
+              gold: '#C5A46D',
+              goldDim: '#8C7248',
+              crimson: '#9E2A2B',
+              slate: '#94A3B8',
+              paper: '#EAE3D2'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Crimson Pro', 'Georgia', 'serif'],
+            mono: ['Courier Prime', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #050608;
+      color: #E2E8F0;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(197, 164, 109, 0.06), transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(13, 27, 54, 0.45), transparent 45%);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050608;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1B263B;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #C5A46D;
+    }
+    .noir-glow {
+      box-shadow: 0 0 25px rgba(197, 164, 109, 0.08);
+    }
+    .gold-border-glow {
+      border-color: rgba(197, 164, 109, 0.45);
+      box-shadow: 0 0 18px rgba(197, 164, 109, 0.12);
+    }
+    @keyframes pulseSlow {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+    .animate-pulse-slow {
+      animation: pulseSlow 3s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-noir-gold selection:text-noir-bg flex flex-col">
+
+  <!-- Üst Başlık & Ses/Atmosfer Kontrol Çubuğu -->
+  <header class="sticky top-0 z-40 bg-noir-bg/95 backdrop-blur-md border-b border-noir-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-noir-panel border border-noir-gold/50 flex items-center justify-center text-noir-gold font-mono font-bold text-sm shrink-0">
+          20-EV
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-mono text-[11px] tracking-widest uppercase text-noir-gold">Özel Soruşturmacı Dosyası</span>
+            <span class="text-xs px-2 py-0.5 rounded bg-noir-panel border border-noir-border text-slate-400 font-mono">Saat 21:40 • Yağmurlu Gece</span>
+          </div>
+          <h1 class="font-serif text-xl sm:text-2xl font-bold text-noir-paper tracking-wide">
+            KİLİTLİ KAPI: 20 Bölümlük Gizemli Suç Dosyası
+          </h1>
+        </div>
+      </div>
+
+      <!-- Ses & İlerleme Kontrolleri -->
+      <div class="flex items-center flex-wrap gap-2">
+        <button id="btn-ambient" onclick="toggleAmbientAudio()" class="px-3 py-2 rounded-lg bg-noir-panel hover:bg-noir-card border border-noir-border text-xs font-medium text-slate-300 flex items-center gap-2 transition">
+          <span id="ambient-dot" class="w-2 h-2 rounded-full bg-slate-600"></span>
+          <span id="ambient-label">Yağmur & Gerilim Sesi: Kapalı</span>
+        </button>
+
+        <button id="btn-tts-stop" onclick="stopSpeech()" class="hidden px-3 py-2 rounded-lg bg-noir-crimson/20 hover:bg-noir-crimson/30 border border-noir-crimson/50 text-xs font-medium text-red-200 flex items-center gap-1.5 transition">
+          <span>■ Sesi Durdur</span>
+        </button>
+
+        <div class="px-3 py-2 rounded-lg bg-noir-panel border border-noir-border text-xs font-mono text-noir-gold flex items-center gap-2">
+          <span>Delil:</span>
+          <span id="clue-counter" class="font-bold">0 / 12</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ana Navigasyon Sekmeleri -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 overflow-x-auto">
+      <div class="flex space-x-1 sm:space-x-2 py-2 min-w-max">
+        <button onclick="switchTab('episodes')" data-tab="episodes" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition bg-noir-gold text-noir-bg font-semibold">
+          1. 20 Bölümlük Dosya
+        </button>
+        <button onclick="switchTab('rooms')" data-tab="rooms" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition text-slate-300 hover:bg-noir-panel">
+          2. Ev Haritası & Odalar
+        </button>
+        <button onclick="switchTab('interrogation')" data-tab="interrogation" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition text-slate-300 hover:bg-noir-panel">
+          3. Sorgu Odası (5 Şüpheli)
+        </button>
+        <button onclick="switchTab('board')" data-tab="board" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition text-slate-300 hover:bg-noir-panel">
+          4. Delil Panosu & Kronoloji
+        </button>
+        <button onclick="switchTab('final')" data-tab="final" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition text-slate-300 hover:bg-noir-panel">
+          5. Final Yüzleşmesi
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Bildirim / Mesaj Kutusu (alert() yerine) -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 max-w-sm transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-noir-card border border-noir-gold/60 rounded-xl p-4 shadow-2xl flex items-start gap-3">
+      <div class="w-2 h-2 rounded-full bg-noir-gold mt-1.5 shrink-0 animate-ping"></div>
+      <div>
+        <p id="toast-title" class="font-mono text-xs uppercase tracking-wider text-noir-gold font-bold">Dosya Kaydı</p>
+        <p id="toast-msg" class="text-xs sm:text-sm text-slate-200 mt-0.5"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ana İçerik Alanı -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ========================================================= -->
+    <!-- SEKME 1: 20 BÖLÜMLÜK VAKA DOSYASI                          -->
+    <!-- ========================================================= -->
+    <section id="tab-episodes" class="tab-content space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Sol Liste: 20 Bölüm Dizini -->
+        <div class="lg:col-span-4 bg-noir-panel border border-noir-border rounded-xl p-4 flex flex-col max-h-[72vh]">
+          <div class="flex items-center justify-between pb-3 mb-3 border-b border-noir-border">
+            <div>
+              <h2 class="font-serif text-lg font-bold text-noir-paper">Vaka Akışı (Bölüm 1–20)</h2>
+              <p class="text-xs text-slate-400">Kronolojik soruşturma kayıtları</p>
+            </div>
+            <button onclick="unlockAllChapters()" class="text-[11px] font-mono text-noir-gold hover:underline">
+              Tümünü Aç
+            </button>
+          </div>
+          <div id="episode-list" class="space-y-1.5 overflow-y-auto pr-1 flex-1">
+            <!-- JS ile doldurulacak -->
+          </div>
+        </div>
+
+        <!-- Sağ Panel: Aktif Bölüm Okuyucu & Seslendirme -->
+        <div class="lg:col-span-8 bg-noir-panel border border-noir-border rounded-xl p-5 sm:p-7 noir-glow flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-noir-border">
+              <div>
+                <span id="ep-badge" class="font-mono text-xs uppercase tracking-widest text-noir-gold">BÖLÜM 1 / 20</span>
+                <h2 id="ep-title" class="font-serif text-2xl sm:text-3xl font-bold text-noir-paper mt-1">Yağmur Altında Eşik</h2>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="readCurrentEpisode()" class="px-3.5 py-2 rounded-lg bg-noir-card hover:bg-noir-border border border-noir-gold/40 text-noir-gold text-xs font-medium flex items-center gap-2 transition">
+                  <span>🔊 Anlatıcıyı Dinle</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Anlatıcı ve Dedektif Sahne Metni -->
+            <div class="mt-6 space-y-5">
+              <div class="bg-noir-bg/70 border border-noir-border rounded-xl p-5">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="font-mono text-[11px] uppercase tracking-wider px-2 py-0.5 rounded bg-noir-card text-slate-400 border border-noir-border">Anlatıcı Kaydı</span>
+                  <span id="ep-time-tag" class="font-mono text-xs text-noir-gold">21:40</span>
+                </div>
+                <p id="ep-text" class="font-serif text-lg sm:text-xl leading-relaxed text-noir-paper">
+                  <!-- Bölüm metni -->
+                </p>
+              </div>
+
+              <!-- Özel Soruşturmacı İç Monoloğu / Notu -->
+              <div class="bg-noir-card/80 border-l-4 border-noir-gold rounded-r-xl p-4 sm:p-5">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="font-mono text-xs uppercase tracking-wider text-noir-gold font-bold">Özel Soruşturmacı Notu</span>
+                  <button onclick="readDetectiveNote()" class="text-xs text-slate-400 hover:text-noir-gold font-mono">🔊 Seslendir</button>
+                </div>
+                <p id="ep-detective-note" class="text-sm sm:text-base text-slate-300 leading-relaxed italic">
+                  <!-- Dedektif yorumu -->
+                </p>
+              </div>
+
+              <!-- Bölüm İpucu Kartı (Varsa) -->
+              <div id="ep-clue-box" class="hidden bg-amber-950/20 border border-noir-gold/50 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span class="font-mono text-[11px] uppercase tracking-widest text-noir-gold">Tespit Edilen Fiziksel Kanıt</span>
+                  <h4 id="ep-clue-name" class="font-semibold text-noir-paper text-sm sm:text-base mt-0.5"></h4>
+                  <p id="ep-clue-desc" class="text-xs text-slate-400 mt-0.5"></p>
+                </div>
+                <button id="ep-collect-btn" onclick="collectEpisodeClue()" class="px-4 py-2 rounded-lg bg-noir-gold text-noir-bg font-semibold text-xs shrink-0 hover:brightness-110 transition">
+                  Delil Panosuna Ekle
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alt Gezinme Butonları -->
+          <div class="mt-8 pt-4 border-t border-noir-border flex items-center justify-between gap-3">
+            <button id="btn-prev-ep" onclick="changeEpisode(-1)" class="px-4 py-2.5 rounded-lg bg-noir-card hover:bg-noir-border border border-noir-border text-xs sm:text-sm text-slate-300 disabled:opacity-40 transition">
+              ← Önceki Bölüm
+            </button>
+            <span id="ep-progress-text" class="font-mono text-xs text-slate-400">1 / 20 İncelendi</span>
+            <button id="btn-next-ep" onclick="changeEpisode(1)" class="px-4 py-2.5 rounded-lg bg-noir-gold text-noir-bg font-semibold text-xs sm:text-sm hover:brightness-110 transition">
+              Sonraki Bölüm →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SEKME 2: EV HARİTASI & ODA İNCELEMESİ                     -->
+    <!-- ========================================================= -->
+    <section id="tab-rooms" class="tab-content hidden space-y-6">
+      <div class="bg-noir-panel border border-noir-border rounded-xl p-5">
+        <h2 class="font-serif text-2xl font-bold text-noir-paper">Üç Katlı Taş Ev — Olay Yeri Krokisi</h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">Odaları seçerek olay gecesi tespit edilen izleri ve kronolojik bulguları inceleyin.</p>
+
+        <!-- Oda Seçim Kartları -->
+        <div id="room-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-5">
+          <!-- JS ile doldurulacak -->
+        </div>
+      </div>
+
+      <!-- Seçili Oda Detayı -->
+      <div id="room-detail-panel" class="bg-noir-panel border border-noir-border rounded-xl p-5 sm:p-7 noir-glow">
+        <!-- JS ile doldurulacak -->
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SEKME 3: SORGU ODASI (5 ŞÜPHELİ)                          -->
+    <!-- ========================================================= -->
+    <section id="tab-interrogation" class="tab-content hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Şüpheli Listesi -->
+        <div class="lg:col-span-4 space-y-3">
+          <div class="bg-noir-panel border border-noir-border rounded-xl p-4">
+            <h2 class="font-serif text-xl font-bold text-noir-paper">Ev Halkı & Şüpheliler</h2>
+            <p class="text-xs text-slate-400 mt-1">Her birini tek tek sorgulayın, ifadelerdeki çelişkileri yakalayın.</p>
+            <div id="suspect-list" class="mt-4 space-y-2.5">
+              <!-- JS ile doldurulacak -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Aktif Sorgu Ekranı -->
+        <div class="lg:col-span-8 bg-noir-panel border border-noir-border rounded-xl p-5 sm:p-7 noir-glow flex flex-col justify-between">
+          <div id="interrogation-stage">
+            <!-- JS ile doldurulacak -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SEKME 4: DELİL PANOSU & KRONOLOJİ                         -->
+    <!-- ========================================================= -->
+    <section id="tab-board" class="tab-content hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Toplanan Deliller -->
+        <div class="lg:col-span-7 bg-noir-panel border border-noir-border rounded-xl p-5 sm:p-6">
+          <div class="flex items-center justify-between pb-3 border-b border-noir-border">
+            <div>
+              <h2 class="font-serif text-2xl font-bold text-noir-paper">Fiziksel Kanıt & İpucu Panosu</h2>
+              <p class="text-xs text-slate-400 mt-0.5">20 bölümlük dosyada tespit edilen somut izler</p>
+            </div>
+            <button onclick="collectAllClues()" class="text-xs font-mono text-noir-gold hover:underline">Eksik Kanıtları Dosyadan Aktar</button>
+          </div>
+          <div id="evidence-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-4">
+            <!-- JS ile doldurulacak -->
+          </div>
+        </div>
+
+        <!-- Olay Gecesi Zaman Çizelgesi -->
+        <div class="lg:col-span-5 bg-noir-panel border border-noir-border rounded-xl p-5 sm:p-6">
+          <h2 class="font-serif text-2xl font-bold text-noir-paper pb-3 border-b border-noir-border">Kronoloji (19:30 – 21:40)</h2>
+          <div class="mt-4 space-y-4 relative before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-noir-border">
+            <div class="pl-8 relative">
+              <span class="w-2.5 h-2.5 rounded-full bg-noir-gold absolute left-[7.5px] top-1.5"></span>
+              <span class="font-mono text-xs text-noir-gold font-bold">19:30</span>
+              <p class="text-sm text-slate-200 font-medium">Anahtar Çekmeceye Konuldu</p>
+              <p class="text-xs text-slate-400">Kenan Bey antika pirinç anahtarı çalışma masasının kadife çekmecesine bıraktığını beyan etti.</p>
+            </div>
+            <div class="pl-8 relative">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-500 absolute left-[7.5px] top-1.5"></span>
+              <span class="font-mono text-xs text-noir-gold font-bold">19:45</span>
+              <p class="text-sm text-slate-200 font-medium">Mutfakta Çay Suyu</p>
+              <p class="text-xs text-slate-400">Sema Hanım ocaktaki bakır çaydanlığa su koyduğunu ve ardından kiler kapısı menteşesini yağlamak için indiğini söyledi.</p>
+            </div>
+            <div class="pl-8 relative">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-500 absolute left-[7.5px] top-1.5"></span>
+              <span class="font-mono text-xs text-noir-gold font-bold">19:50</span>
+              <p class="text-sm text-slate-200 font-medium">Kenan Bey Mutfağa İndi</p>
+              <p class="text-xs text-slate-400">19:30'dan 20 dakika sonra çay almak için aşağı indi. Dönüşte çalışma odasının ışığını açık, kapısını aralık buldu.</p>
+            </div>
+            <div class="pl-8 relative">
+              <span class="w-2.5 h-2.5 rounded-full bg-noir-crimson absolute left-[7.5px] top-1.5"></span>
+              <span class="font-mono text-xs text-red-400 font-bold">19:58 (Çelişki!)</span>
+              <p class="text-sm text-slate-200 font-medium">Kapı Zili Kaydı</p>
+              <p class="text-xs text-slate-400">Mert saati 20:15'te bıraktığını söylese de kapı zili kaydı 19:58'i gösteriyor.</p>
+            </div>
+            <div class="pl-8 relative">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-500 absolute left-[7.5px] top-1.5"></span>
+              <span class="font-mono text-xs text-noir-gold font-bold">20:00 – 20:10</span>
+              <p class="text-sm text-slate-200 font-medium">Tarık'ın Balkon Molası</p>
+              <p class="text-xs text-slate-400">Tarık balkona çıktığını ve alt kattan ayak sesi duyduğunu söyledi; ancak küllükteki 2 izmarit soğuk ve küllük kenarı ıslak.</p>
+            </div>
+            <div class="pl-8 relative">
+              <span class="w-2.5 h-2.5 rounded-full bg-noir-crimson absolute left-[7.5px] top-1.5"></span>
+              <span class="font-mono text-xs text-red-400 font-bold">20:05</span>
+              <p class="text-sm text-slate-200 font-medium">Duvar Saati İçindeki Not</p>
+              <p class="text-xs text-slate-400">Antredeki ceviz duvar saatinin arka kapağında "20.05" yazılı minik kâğıt bulundu.</p>
+            </div>
+            <div class="pl-8 relative">
+              <span class="w-2.5 h-2.5 rounded-full bg-noir-crimson absolute left-[7.5px] top-1.5"></span>
+              <span class="font-mono text-xs text-red-400 font-bold">20:12</span>
+              <p class="text-sm text-slate-200 font-medium">Kronometrenin Durduğu An</p>
+              <p class="text-xs text-slate-400">Çalışma masasındaki pirinç kronometre 20:12'de durmuştu.</p>
+            </div>
+            <div class="pl-8 relative">
+              <span class="w-2.5 h-2.5 rounded-full bg-noir-gold absolute left-[7.5px] top-1.5"></span>
+              <span class="font-mono text-xs text-noir-gold font-bold">21:40</span>
+              <p class="text-sm text-slate-200 font-medium">Özel Soruşturmacının Eve Varışı</p>
+              <p class="text-xs text-slate-400">Yağmur altında taş eve giriş ve soruşturmanın başlaması.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SEKME 5: FİNAL YÜZLEŞMESİ                                 -->
+    <!-- ========================================================= -->
+    <section id="tab-final" class="tab-content hidden space-y-6">
+      <div class="bg-noir-panel border border-noir-border rounded-xl p-5 sm:p-8 noir-glow">
+        <div class="max-w-4xl mx-auto space-y-6">
+          <div class="border-b border-noir-border pb-4">
+            <span class="font-mono text-xs uppercase tracking-widest text-noir-gold">Bölüm 18 – 20 • Salonda Büyük Yüzleşme</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-noir-paper mt-1">Tüm Ev Halkı Salonda Toplanıyor</h2>
+            <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+              Balmumu kalıbı, kapı zili kaydı, "20.05" notu, sedefli düğme ile bodrum basamağındaki iplik ve kilerdeki reçel lekesi masaya kondu. Özel soruşturmacı olarak kararınızı verin ve dosyanın kesin sonucunu dinleyin.
+            </p>
+          </div>
+
+          <!-- Kullanıcının Tahmin Seçimi -->
+          <div class="bg-noir-bg/80 border border-noir-border rounded-xl p-5">
+            <h3 class="font-serif text-xl font-bold text-noir-gold">Sizin Soruşturma Kararınız Nedir?</h3>
+            <p class="text-xs text-slate-400 mt-1">20 bölümdeki delil ve çelişkilere dayanarak bir değerlendirme seçin:</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4" id="suspect-vote-grid">
+              <button onclick="selectVerdict('Kenan Bey')" class="verdict-btn text-left p-3.5 rounded-xl bg-noir-card hover:border-noir-gold border border-noir-border transition">
+                <div class="font-semibold text-noir-paper text-sm">Kenan Bey (Ev Sahibi)</div>
+                <div class="text-xs text-slate-400 mt-1">Kendi anahtarını ve vasiyet sandığını test etti.</div>
+              </button>
+              <button onclick="selectVerdict('Defne')" class="verdict-btn text-left p-3.5 rounded-xl bg-noir-card hover:border-noir-gold border border-noir-border transition">
+                <div class="font-semibold text-noir-paper text-sm">Defne (Kızı)</div>
+                <div class="text-xs text-slate-400 mt-1">Anahtar eskizi çizdi, kulaklık konusunda çelişti.</div>
+              </button>
+              <button onclick="selectVerdict('Tarık')" class="verdict-btn text-left p-3.5 rounded-xl bg-noir-card hover:border-noir-gold border border-noir-border transition">
+                <div class="font-semibold text-noir-paper text-sm">Tarık (Yeğeni)</div>
+                <div class="text-xs text-slate-400 mt-1">Pencere çizikleri, ıslak küllük ve soğuk izmaritler.</div>
+              </button>
+              <button onclick="selectVerdict('Sema Hanım')" class="verdict-btn text-left p-3.5 rounded-xl bg-noir-card hover:border-noir-gold border border-noir-border transition">
+                <div class="font-semibold text-noir-paper text-sm">Sema Hanım (Kâhya)</div>
+                <div class="text-xs text-slate-400 mt-1">Defne yaprağı, un tozu, reçel lekesi ve bezdeki çamur.</div>
+              </button>
+              <button onclick="selectVerdict('Mert')" class="verdict-btn text-left p-3.5 rounded-xl bg-noir-card hover:border-noir-gold border border-noir-border transition">
+                <div class="font-semibold text-noir-paper text-sm">Mert (Komşu Çırağı)</div>
+                <div class="text-xs text-slate-400 mt-1">19:58 zil kaydı ve 20:05 notlu ceviz duvar saati.</div>
+              </button>
+              <button onclick="selectVerdict('Ortak / Kesin Kanıt Yok')" class="verdict-btn text-left p-3.5 rounded-xl bg-noir-card hover:border-noir-gold border border-noir-border transition">
+                <div class="font-semibold text-noir-gold text-sm">Çoklu Şüphe / Kesin Tek Fail Yok</div>
+                <div class="text-xs text-slate-400 mt-1">Herkesin gizlediği bir sır var, tek faile işaret eden kesin itiraf yok.</div>
+              </button>
+            </div>
+
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+              <button onclick="revealFinalSpeech()" class="px-5 py-3 rounded-xl bg-noir-gold text-noir-bg font-bold text-xs sm:text-sm hover:brightness-110 transition">
+                Özel Soruşturmacının Final Açıklamasını Başlat
+              </button>
+              <button onclick="speakFinalSpeech()" class="px-4 py-3 rounded-xl bg-noir-card hover:bg-noir-border border border-noir-gold/40 text-noir-gold text-xs sm:text-sm font-medium transition">
+                🔊 Final Konuşmasını Seslendir
+              </button>
+            </div>
+          </div>
+
+          <!-- Özel Soruşturmacının Final Raporu -->
+          <div id="final-report-box" class="hidden bg-noir-card border border-noir-gold/50 rounded-xl p-5 sm:p-7 space-y-5">
+            <div class="flex items-center justify-between border-b border-noir-border pb-3">
+              <span class="font-mono text-xs uppercase tracking-widest text-noir-gold">Resmi Soruşturma Kapanış Tutanağı</span>
+              <span id="user-verdict-badge" class="font-mono text-xs px-2.5 py-1 rounded bg-noir-bg text-slate-300 border border-noir-border"></span>
+            </div>
+
+            <div id="final-speech-content" class="space-y-4 font-serif text-base sm:text-lg leading-relaxed text-noir-paper">
+              <!-- JS ile doldurulacak -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-noir-border bg-noir-bg/90 py-4 px-4 sm:px-6 text-center text-xs text-slate-500 font-mono">
+    VAKA NO: 20-EV • KİLİTLİ KAPI SORUŞTURMA SİSTEMİ • TÜM KAYITLAR ORİJİNAL 20 BÖLÜMLÜK DOSYAYA SADIKTIR
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT: VERİ SETİ, WEB AUDIO API & TTS MOTORU         -->
+  <!-- ========================================================= -->
+  <script>
+    // -----------------------------------------------------------
+    // 1. 20 BÖLÜMLÜK ORİJİNAL VAKA VERİSİ (HİKÂYEYE %100 SADIK)
+    // -----------------------------------------------------------
+    const EPISODES = [
+      {
+        id: 1,
+        time: "21:40",
+        title: "Yağmur Altında Eşik",
+        text: "Saat 21.40'ta üç katlı taş eve vardığımda yağmur çatı oluklarına vuruyordu. Bahçe kapısının mandalı yağlıydı, ses çıkarmadan açıldı. Holdeki şemsiyelikten damlayan su taş zeminde ince bir çizgi oluşturuyordu. Kenan Bey kapıyı açtığında gözleri yorgundu; çalışma masasının çekmecesindeki antika pirinç anahtar kayıptı. Çekmecenin kilidi zorlanmamıştı, anahtar yerinden sessizce alınmıştı.",
+        detectiveNote: "Zorlama yok. Kilit kırılmamış. Bu ya çekmece açıkken yapıldı ya da evin içinden biri anahtarın yerini tam olarak biliyordu.",
+        clue: {
+          id: "c1",
+          name: "Yağlı Bahçe Mandalı & Zorlanmamış Çekmece",
+          room: "Antre & Çalışma Odası",
+          desc: "Bahçe kapısı sessiz açılıyor, çekmecede zorlama izi yok. Anahtar içeriden sessizce alınmış."
+        }
+      },
+      {
+        id: 2,
+        time: "20:12 (Durmuş)",
+        title: "Çalışma Odasındaki Saatler",
+        text: "Odanın duvarında irili ufaklı on dört duvar saati vardı. Hepsi farklı dakikaları gösteriyordu ama masadaki küçük pirinç kronometre 20.12'de durmuştu. Kenan Bey kronometreyi kendisinin durdurmadığını söyledi.",
+        detectiveNote: "On dört saat farklı zamanları gösteriyor ama masadaki kronometre tam 20.12'de durdurulmuş. Olay anına dair ilk sabit zaman damgası bu olabilir.",
+        clue: {
+          id: "c2",
+          name: "20.12'de Duran Pirinç Kronometre",
+          room: "Çalışma Odası",
+          desc: "Çalışma masasındaki kronometre 20.12'de durmuş; Kenan Bey kendisinin durdurmadığını söylüyor."
+        }
+      },
+      {
+        id: 3,
+        time: "21:50",
+        title: "Çekmecenin İçindeki İz",
+        text: "Kadife kaplı çekmecenin köşesinde kuru bir defne yaprağı kırıntısı ve ince beyaz toz vardı. Kenan Bey bahçede defne ağacı olmadığını, mutfakta ise un ve baharat kavanozlarının bulunduğunu hatırlattı.",
+        detectiveNote: "Defne yaprağı kırıntısı ve un benzeri ince beyaz toz... Bu izler doğrudan mutfakla temas etmiş bir ele işaret ediyor.",
+        clue: {
+          id: "c3",
+          name: "Defne Yaprağı Kırıntısı & Beyaz Toz",
+          room: "Çalışma Odası (Çekmece)",
+          desc: "Kadife çekmecede bulunan mutfak kaynaklı kuru defne yaprağı parçası ve ince beyaz toz."
+        }
+      },
+      {
+        id: 4,
+        time: "19:30 – 19:50",
+        title: "Kenan Bey'in İfadesi",
+        text: "Kenan Bey, saat 19.30'da anahtarı çekmeceye bıraktığını, yirmi dakika sonra mutfağa çay almaya indiğini anlattı. Dönüşte çalışma odasının ışığının açık kaldığını ama kapının aralık olduğunu fark etmişti.",
+        detectiveNote: "19.30'da anahtar çekmecede. 19.50'de oda boş kalıyor. Kapının aralık bırakılması birinin odaya girdiğini doğrular.",
+        clue: null
+      },
+      {
+        id: 5,
+        time: "19:45",
+        title: "Mutfaktaki Çaydanlık",
+        text: "Mutfağa indiğimde ocaktaki bakır çaydanlık hâlâ ılıktı. Kâhya Sema Hanım çay suyunu 19.45'te koyduğunu, sonra kiler kapısının menteşesini yağlamak için aşağı indiğini söyledi.",
+        detectiveNote: "Menteşe yağlamak... Bahçe kapısının mandalı da yağlıydı. Sema Hanım'ın akşamki hareketlerini dakika dakika kontrol etmeliyim.",
+        clue: null
+      },
+      {
+        id: 6,
+        time: "22:05",
+        title: "Kilerdeki Reçel Kavanozları",
+        text: "Kiler serindi ve raflarda vişne, ayva ve incir reçelleri sıralanmıştı. Alt raftaki bir kavanozun kapağı gevşekti; parmak ucunda tatlı bir reçel lekesi kalmıştı.",
+        detectiveNote: "Alt raftaki kavanoz yerinden oynatılmış ve kapağı tam kapatılmamış. Birinin eli o rafa aceleyle değmiş.",
+        clue: {
+          id: "c4",
+          name: "Gevşek Kapaklı Reçel Kavanozu & Parmak Lekesi",
+          room: "Mutfak & Kiler",
+          desc: "Kilerin alt rafındaki kavanozun kapağı gevşek bırakılmış, üzerinde taze reçel lekesi var."
+        }
+      },
+      {
+        id: 7,
+        time: "22:10",
+        title: "Sema Hanım'ın Çelişkisi",
+        text: "Sema Hanım bütün akşam kilerden çıkmadığını öne sürdü. Ancak mutfak tezgâhındaki kuru bezin üzerinde ıslak çamur izi ve ince tebeşir tozu vardı.",
+        detectiveNote: "Bütün akşam kilerde kalan birinin bezinde ıslak çamur ve tebeşir tozu ne arıyor? Sema Hanım dışarı ya da başka bir bölmeye geçmiş.",
+        clue: {
+          id: "c5",
+          name: "Çamurlu & Tebeşir Tozlu Mutfak Bezi",
+          room: "Mutfak & Kiler",
+          desc: "Sema Hanım'ın kilerden çıkmadım beyanıyla çelişen ıslak çamur ve ince tebeşir tozu izi."
+        }
+      },
+      {
+        id: 8,
+        time: "22:20",
+        title: "Merdiven Basamağındaki Düğme",
+        text: "Üst kata çıkan ahşap merdivenin dördüncü basamağında sedefli, küçük bir gömlek düğmesi buldum. Evdekilerin giysilerine baktığımda kimsenin gömleğinde eksik düğme görünmüyordu.",
+        detectiveNote: "Sedefli küçük bir düğme. Evdekilerin mevcut kıyafetlerinde eksik yoksa, ya biri üstünü değiştirdi ya da düğme dışarıdan gelen birine ait.",
+        clue: {
+          id: "c6",
+          name: "Sedefli Küçük Gömlek Düğmesi",
+          room: "Üst Kat Merdiveni (4. Basamak)",
+          desc: "Ahşap merdivenin 4. basamağında bulundu; mevcut giysilerde eksik düğme görülmedi."
+        }
+      },
+      {
+        id: 9,
+        time: "22:25",
+        title: "Defne'nin Çizim Masası",
+        text: "Üst kattaki odada pencere kenarında yarım kalmış bir karakalem eskizi duruyordu. Eskizde çalışma odasının kapısı ve masadaki pirinç anahtarın kaba bir taslağı çizilmişti.",
+        detectiveNote: "Defne tesadüfen mi çalışma odasının kapısını ve o kayıp pirinç anahtarı çiziyordu? Bu anahtara özel bir ilgisi olduğu kesin.",
+        clue: {
+          id: "c7",
+          name: "Pirinç Anahtar Karakalem Eskizi",
+          room: "Üst Kat (Defne'nin Odası)",
+          desc: "Defne'nin masasında bulunan, çalışma odası kapısı ve pirinç anahtarı gösteren yarım eskiz."
+        }
+      },
+      {
+        id: 10,
+        time: "22:30",
+        title: "Kulaklığın Ardındaki Ses",
+        text: "Defne akşam boyunca kulaklıkla çizim yaptığını, kapı gıcırtısı duymadığını iddia ediyordu. Ancak masasının üstünde kulaklığın kablosu sarılı duruyordu. Defne, çizime odaklanınca kulaklığı çıkardığını ama merdiven sesini duymadığını belirtti.",
+        detectiveNote: "Kulaklığın kablosu düzenli şekilde sarılı. İlk ifadesindeki 'kulaklıkla çizim yapıyordum' savunması çöktü.",
+        clue: null
+      },
+      {
+        id: 11,
+        time: "22:40",
+        title: "Misafir Odasındaki Pencere",
+        text: "Yeğeni Tarık'ın kaldığı misafir odasının pencere pervazında taze bir çizik vardı. Dışarıdaki sarmaşık dalı sürtünmeden dolayı ezilmişti; biri pencereden içeri ya da dışarı uzanmış olabilirdi.",
+        detectiveNote: "Taze çizik ve ezilmiş sarmaşık. Birisi yağmurlu gecede bu pencereyi geçiş ya da eşya aktarma noktası olarak kullanmış.",
+        clue: {
+          id: "c8",
+          name: "Çizilmiş Pencere Pervazı & Ezilmiş Sarmaşık",
+          room: "Misafir Odası (Tarık)",
+          desc: "Misafir odası penceresinde taze sürtünme çiziği ve dışarıdaki sarmaşıkta ezilme."
+        }
+      },
+      {
+        id: 12,
+        time: "20:00 – 20:10",
+        title: "Tarık'ın Sigara Molası",
+        text: "Tarık saat 20.00'de balkona sigara içmeye çıktığını, on dakika kaldığını ve alt kattaki ayak sesini fark ettiğini söyledi. Küllükte iki izmarit vardı ama ikisi de soğumuştu; yağmur balkona vurmadığı halde küllüğün kenarı ıslaktı.",
+        detectiveNote: "Yağmur vurmayan balkonda küllük kenarı neden ıslak? Ya dışarıdan ıslak elle dokunuldu ya da küllük yağmur alan bir yerden içeri taşındı.",
+        clue: {
+          id: "c9",
+          name: "Soğuk İzmaritler & Islak Kenarlı Küllük",
+          room: "Misafir Odası Balkonu",
+          desc: "Yağmur almayan balkonda kenarı ıslak küllük ve iki soğuk izmarit."
+        }
+      },
+      {
+        id: 13,
+        time: "20:05 (Not)",
+        title: "Antredeki Duvar Saati",
+        text: "Komşu çırağı Mert'in tamir için bırakılan ve geri getirdiği ceviz ağacı duvar saati holdeki konsoldaydı. Saatin arka kapağı aralıktı ve içinde minik bir kâğıt parçası sıkışmıştı; üzerinde '20.05' yazıyordu.",
+        detectiveNote: "Saatin mekanizmasının içine gizlenmiş '20.05' notu... Bu bir teslimat değil, zaman ayarlı bir buluşma ya da işaret.",
+        clue: {
+          id: "c10",
+          name: "Duvar Saati İçindeki '20.05' Notu",
+          room: "Antre / Hol",
+          desc: "Ceviz duvar saatinin aralık arka kapağına sıkışmış, üzerinde '20.05' yazan minik kâğıt."
+        }
+      },
+      {
+        id: 14,
+        time: "19:58 (Zil Kaydı)",
+        title: "Mert'in Geliş Saati",
+        text: "Mert saati 20.15'te teslim edip hemen çıktığını söylemişti ama sokak lambasının altındaki kapı zili kaydına göre zil 19.58'de çalmıştı. Mert sıkışınca aceleyle çıktığını kabul etti.",
+        detectiveNote: "19.58 ile 20.15 arasında 17 dakikalık açıklanmayan bir boşluk var. Mert o 17 dakikada evde ne yaptı?",
+        clue: {
+          id: "c11",
+          name: "19.58 Kapı Zili Kaydı",
+          room: "Antre / Dış Kapı",
+          desc: "Mert'in 20.15 beyanını yalanlayan, 19.58'de çalan kapı zili kaydı."
+        }
+      },
+      {
+        id: 15,
+        time: "23:00",
+        title: "Çalışma Odasındaki Halı",
+        text: "Halının kitaplık önündeki kısmında hafif bir çöküntü vardı. Kitaplığın arkasındaki boşlukta eski bir zarf ve pirinç anahtarın kalıbını andıran yumuşak balmumu izi bulundu.",
+        detectiveNote: "Biri anahtarı sadece çalmakla kalmamış, yumuşak balmumuyla kopyasını çıkarmaya çalışmış ve zarfı kitaplık arkasına gizlemiş.",
+        clue: {
+          id: "c12",
+          name: "Balmumu Anahtar Kalıbı & Eski Zarf",
+          room: "Çalışma Odası (Kitaplık Arkası)",
+          desc: "Kitaplık arkasında bulunan pirinç anahtar kalıbı izli yumuşak balmumu ve eski zarf."
+        }
+      },
+      {
+        id: 16,
+        time: "23:10",
+        title: "İkinci İfade: Kavanoz ve Saat",
+        text: "Kilerdeki reçel lekesiyle holdeki saatin içindeki '20.05' kâğıdı yan yana geldiğinde tablo netleşmeye başladı. Biri anahtarı aldıktan sonra kilerin arkasındaki gizli bodrum kapısına yönelmişti.",
+        detectiveNote: "Parçalar birleşiyor: Çalışma odasından alınan anahtarın hedefi kilerin arkasındaki gizli bodrum geçişiydi.",
+        clue: null
+      },
+      {
+        id: 17,
+        time: "23:15",
+        title: "Bodrum Basamakları",
+        text: "Kilerdeki eski tahta kapağı kaldırdığımda taş basamaklar aşağı iniyordu. Basamakların ortasında sedefli düğmeyle aynı boyutta bir iplik ve pirinç anahtarın ucu parladı.",
+        detectiveNote: "Merdivendeki sedefli düğmenin koptuğu iplik tam burada! Anahtar da bodrum basamaklarında bırakılmış ya da düşürülmüş.",
+        clue: null
+      },
+      {
+        id: 18,
+        time: "23:25",
+        title: "Yüzleşme",
+        text: "Tüm ev halkını salonda topladım. Balmumu kalıbı, kapı zili kaydı ve kilerdeki reçel lekesi tek tek ortaya konduğunda odadaki sessizlik ağırlaştı.",
+        detectiveNote: "Artık kimsenin kaçacak yeri yok. Herkesin yalanı aynı zaman aralığında düğümleniyor.",
+        clue: null
+      },
+      {
+        id: 19,
+        time: "23:30",
+        title: "Anahtarın Neden Alındığı",
+        text: "Pirinç anahtar evin kasasını değil, bodrumdaki eski aile sandığını açıyordu. Sandığın içinde Kenan Bey'in yıllar önce sakladığı bir saat tamir defteri ve vasiyet notu duruyordu.",
+        detectiveNote: "Mesele para ya da mücevher değildi; herkesin peşinde olduğu ya da merak ettiği şey bodrumdaki aile sandığında duran vasiyet notuydu.",
+        clue: null
+      },
+      {
+        id: 20,
+        time: "23:45",
+        title: "Dosyanın Kapanışı",
+        text: "Anahtar masadaki kadife çekmeceye geri bırakıldı ve kronometre yeniden çalıştırıldı. Evdeki her odanın kendi sırrı vardı ama gerçek, ifadelerin birleştiği o tek saat diliminde gizliydi.",
+        detectiveNote: "Vaka 20-EV kayda geçirildi. Şimdi tüm bulguları final yüzleşmesinde değerlendirme zamanı.",
+        clue: null
+      }
+    ];
+
+    // -----------------------------------------------------------
+    // 2. EV HARİTASI & ODALAR VERİSİ
+    // -----------------------------------------------------------
+    const ROOMS = [
+      {
+        id: "study",
+        name: "Çalışma Odası",
+        floor: "Zemin Kat",
+        suspect: "Kenan Bey",
+        summary: "14 duvar saati, 20.12'de durmuş pirinç kronometre, kadife çekmecede defne yaprağı kırıntısı ile beyaz toz ve kitaplık arkasında balmumu anahtar kalıbı.",
+        findings: [
+          "Kadife çekmece kilidi zorlanmamış (Bölüm 1)",
+          "Pirinç kronometre 20.12'de durmuş (Bölüm 2)",
+          "Çekmece köşesinde kuru defne yaprağı ve ince beyaz toz (Bölüm 3)",
+          "Kitaplık arkasında eski zarf ve balmumu anahtar kalıbı (Bölüm 15)"
+        ]
+      },
+      {
+        id: "kitchen",
+        name: "Mutfak & Kiler",
+        floor: "Zemin Kat",
+        suspect: "Sema Hanım",
+        summary: "Ocakta ılık bakır çaydanlık, tezgâhtaki bezde ıslak çamur ve tebeşir tozu, kilerde kapağı gevşek reçel kavanozu ve gizli bodrum kapağı.",
+        findings: [
+          "Bakır çaydanlık 19.45'te ocağa konmuş ve hâlâ ılık (Bölüm 5)",
+          "Alt raftaki reçel kavanozunun kapağı gevşek ve parmak izli (Bölüm 6)",
+          "Tezgâhtaki kuru bezde ıslak çamur izi ve ince tebeşir tozu (Bölüm 7)",
+          "Kilerin arkasında gizli bodruma inen eski tahta kapak (Bölüm 16–17)"
+        ]
+      },
+      {
+        id: "upstairs",
+        name: "Üst Kat & Merdiven",
+        floor: "2. Kat",
+        suspect: "Defne",
+        summary: "Ahşap merdivenin 4. basamağında sedefli gömlek düğmesi, Defne'nin masasında pirinç anahtar eskizi ve sarılı duran kulaklık.",
+        findings: [
+          "Merdivenin 4. basamağında sedefli küçük gömlek düğmesi (Bölüm 8)",
+          "Karakalem eskizde çalışma odası kapısı ve pirinç anahtar çizimi (Bölüm 9)",
+          "Kulaklığın kablosu masada sarılı; Defne ilk ifadesiyle çelişti (Bölüm 10)"
+        ]
+      },
+      {
+        id: "guest",
+        name: "Misafir Odası & Balkon",
+        floor: "2. Kat",
+        suspect: "Tarık",
+        summary: "Pencere pervazında taze çizik, dışarıda ezilmiş sarmaşık dalı, balkonda soğumuş iki izmarit ve kenarı ıslak küllük.",
+        findings: [
+          "Pencere pervazında taze çizik ve dışarıda ezilmiş sarmaşık (Bölüm 11)",
+          "Yağmur almayan balkonda kenarı ıslak küllük ve soğuk izmaritler (Bölüm 12)"
+        ]
+      },
+      {
+        id: "hall_basement",
+        name: "Antre & Gizli Bodrum",
+        floor: "Giriş & Alt Kat",
+        suspect: "Mert & Meçhul Kişi",
+        summary: "Yağlı bahçe mandalı, ceviz duvar saati içinde '20.05' kâğıdı, 19.58 zil kaydı, bodrum taş basamaklarında iplik, pirinç anahtar ve aile sandığı.",
+        findings: [
+          "Ceviz duvar saati arka kapağında '20.05' yazılı minik kâğıt (Bölüm 13)",
+          "Kapı zili kaydına göre Mert 20.15 yerine 19.58'de geldi (Bölüm 14)",
+          "Bodrum basamaklarında düğmeyle uyumlu iplik ve pirinç anahtar (Bölüm 17)",
+          "Bodrumdaki eski aile sandığında saat tamir defteri ve vasiyet notu (Bölüm 19)"
+        ]
+      }
+    ];
+
+    // -----------------------------------------------------------
+    // 3. 5 ŞÜPHELİ VE ÇAPRAZ SORGU DİYALOGLARI
+    // -----------------------------------------------------------
+    const SUSPECTS = [
+      {
+        id: "kenan",
+        name: "Kenan Bey",
+        role: "Ev Sahibi • Emekli Saatçi",
+        location: "Çalışma Odası",
+        voiceProfile: { pitch: 0.78, rate: 0.86 },
+        initialStatement: "Antika pirinç anahtarı saat 19.30'da çalışma masamın çekmecesine koydum. Yirmi dakika sonra mutfağa çay almaya indim. Döndüğümde ışığı açık, kapıyı aralık buldum. Masadaki pirinç kronometreyi ise ben durdurmadım.",
+        questions: [
+          {
+            q: "Çekmecede defne yaprağı kırıntısı ve ince beyaz toz bulduk. Bunlar size ait olabilir mi?",
+            a: "Bahçemde defne ağacı yoktur dedektif. Mutfakta un ve baharat kavanozları durur; çekmeceye mutfaktan eli bulaşık biri dokunmuş olmalı.",
+            contradiction: "Çekmecedeki iz mutfak/kiler hattını işaret ediyor."
+          },
+          {
+            q: "20.12'de duran kronometre ve kitaplık arkasındaki balmumu kalıbı hakkında ne biliyorsunuz?",
+            a: "O kronometre hassastır, biri masaya yaslandığında ya da zamanı işaretlemek istediğinde durdurmuştur. Kitaplık arkasındaki balmumu kalıbından ise haberim yoktu; biri anahtarımın kopyasını çıkarmaya çalışmış.",
+            contradiction: "Anahtar sadece çalınmakla kalmamış, balmumu ile kopyası alınmak istenmiş."
+          },
+          {
+            q: "Pirinç anahtar tam olarak neyi açıyordu?",
+            a: "Evin kasasını değil... Kilerin arkasındaki gizli bodrumda duran eski aile sandığını. İçinde yıllar önce sakladığım saat tamir defteri ve vasiyet notu vardı.",
+            contradiction: "Hedef maddi soygun değil, bodrum sandığındaki vasiyet notuydu."
+          }
+        ]
+      },
+      {
+        id: "sema",
+        name: "Sema Hanım",
+        role: "Evin Kâhyası",
+        location: "Mutfak & Kiler",
+        voiceProfile: { pitch: 1.15, rate: 1.04 },
+        initialStatement: "Saat 19.45'te çay suyunu ocağa koydum, ardından kiler kapısının menteşesini yağlamak için aşağı indim. Bütün akşam kilerden çıkmadım ve kimseyi görmedim.",
+        questions: [
+          {
+            q: "Bütün akşam kilerden çıkmadığınızı söylüyorsunuz. Peki mutfak tezgâhındaki kuru bezde ıslak çamur izi ve ince tebeşir tozu ne arıyor?",
+            a: "Şey... Kiler kapısının menteşesini yağladıktan sonra bahçe kapısının mandalına da bakmıştım, elimi tezgâhtaki beze silmiş olabilirim. Ama çalışma odasına girmedim!",
+            contradiction: "ÇELİŞKİ YAKALANDI: 'Kilerden hiç çıkmadım' ifadesi bezdeki ıslak çamur ve tebeşir tozuyla çelişiyor."
+          },
+          {
+            q: "Çalışma odasındaki çekmecede kuru defne yaprağı kırıntısı ve un benzeri beyaz toz bulundu. Kilerdeki alt raftaki reçel kavanozunun kapağı da gevşekti.",
+            a: "Kavanozları sayarken elim kaymış olabilir... Mutfakta un ve defne yaprağı hep elimdedir ama çekmeceye ben dokunmadım dedektif!",
+            contradiction: "ÇELİŞKİ YAKALANDI: Mutfak izleri çekmecede, gevşek reçel kavanozu ise bodrum girişinin hemen önünde."
+          }
+        ]
+      },
+      {
+        id: "defne",
+        name: "Defne",
+        role: "Kenan Bey'in Kızı",
+        location: "Üst Kat Odası",
+        voiceProfile: { pitch: 1.28, rate: 0.98 },
+        initialStatement: "Akşam boyunca üst kattaki odamda kulaklıkla çizim yaptım. Ne kapı gıcırtısı ne de merdiven sesi duydum.",
+        questions: [
+          {
+            q: "Kulaklıkla müzik dinlediğinizi söylediniz ama masanızda kulaklığın kablosu düzenli şekilde sarılı duruyor.",
+            a: "Haklısınız... Çizime çok odaklanınca kulaklığı çıkarıp kablosunu sardım. Yine de dalmışım, merdivenden birinin çıktığını duymadım.",
+            contradiction: "ÇELİŞKİ YAKALANDI: İlk ifadesindeki 'kulaklık takıyordum' bahanesi çürüdü."
+          },
+          {
+            q: "Çizim masanızdaki yarım karakalem eskizde neden çalışma odasının kapısı ve kayıp pirinç anahtar çizili?",
+            a: "Babamın eski anahtarı antika ve çok gösterişliydi, sadece model olarak çizmek istemiştim. Aşağı inip anahtarı ben almadım!",
+            contradiction: "ÇELİŞKİ YAKALANDI: Kaybolan anahtarın eskizini olay gecesi çiziyor olması dikkat çekici."
+          }
+        ]
+      },
+      {
+        id: "tarik",
+        name: "Tarık",
+        role: "Kenan Bey'in Yeğeni",
+        location: "Misafir Odası",
+        voiceProfile: { pitch: 0.92, rate: 1.06 },
+        initialStatement: "Saat 20.00 civarı balkona sigara içmeye çıktım ve on dakika kaldım. O sırada alt kattaki ayak sesini fark ettim.",
+        questions: [
+          {
+            q: "Balkona yağmur vurmuyor ama küllüğün kenarı ıslak ve içindeki iki izmarit tamamen soğumuş. Ayrıca pencere pervazınızda taze bir çizik, dışarıda ezilmiş sarmaşık var.",
+            a: "Pencereyi açarken pervaz sürtmüş olabilir... Balkonda rüzgârla yağmur serpiştirince küllük ıslanmıştır, sigaraları da daha önce içmiştim.",
+            contradiction: "ÇELİŞKİ YAKALANDI: Soğuk izmaritler, ıslak küllük ve ezilmiş sarmaşık pencereden dışarı/içeri hareket olduğunu gösteriyor."
+          },
+          {
+            q: "Alt katta duyduğunuz ayak sesi tam olarak saat kaçtaydı ve kime benziyordu?",
+            a: "20.05 gibiydi... Hızlı adımlarla antreden mutfak tarafına doğru giden birinin sesiydi, yüzünü görmedim.",
+            contradiction: "Duyduğunu iddia ettiği saat (20.05), duvar saati içindeki notla örtüşüyor."
+          }
+        ]
+      },
+      {
+        id: "mert",
+        name: "Mert",
+        role: "Komşu Saatçi Çırağı",
+        location: "Antre / Hol",
+        voiceProfile: { pitch: 1.05, rate: 1.12 },
+        initialStatement: "Saat 20.15'te tamir için bırakılan ceviz ağacı duvar saatini teslim edip hemen çıktım. Evin içine girmedim.",
+        questions: [
+          {
+            q: "20.15'te geldiğinizi söylüyorsunuz ama sokak lambasının altındaki kapı zili kaydı 19.58'i gösteriyor. Bu 17 dakikalık fark nedir?",
+            a: "Tamam, kabul ediyorum! 19.58'de geldim, saati konsola bırakıp aceleyle çıktım. Saati yanlış hatırlamışım.",
+            contradiction: "ÇELİŞKİ YAKALANDI: Kapı zili kaydı Mert'in zaman beyanını 17 dakika kaydırdı."
+          },
+          {
+            q: "Bıraktığınız duvar saatinin arka kapağı aralıktı ve içinde '20.05' yazılı minik bir kâğıt sıkışmıştı. Ayrıca merdivendeki sedefli düğme evdekilerin gömleklerine ait değil.",
+            a: "O kâğıdı saatin içine ben koymadım usta! Tamir atölyesinden öyle çıkmadı, yemin ederim sadece saati bırakıp gittim!",
+            contradiction: "ÇELİŞKİ YAKALANDI: Saat teslimatı üzerinden evdekilere '20.05' zaman işareti iletilmiş."
+          }
+        ]
+      }
+    ];
+
+    // -----------------------------------------------------------
+    // 4. UYGULAMA DURUMU (STATE)
+    // -----------------------------------------------------------
+    let state = {
+      currentEpisode: 0,
+      unlockedEpisode: 20, // Kullanıcı 20 bölümün tamamını kronolojik inceleyebilir
+      collectedClues: new Set(),
+      selectedRoom: "study",
+      selectedSuspect: "kenan",
+      askedQuestions: new Set(),
+      selectedVerdict: null,
+      ambientOn: false
+    };
+
+    // -----------------------------------------------------------
+    // 5. WEB AUDIO API (YAĞMUR, GERİLİM AMBIYANSI & TIKLAMA SESİ)
+    // -----------------------------------------------------------
+    let audioCtx = null;
+    let rainNode = null;
+    let droneOsc = null;
+    let masterGain = null;
+
+    function initAudioContext() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playClickSound() {
+      try {
+        initAudioContext();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.045);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.045);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.05);
+      } catch (e) {}
+    }
+
+    function toggleAmbientAudio() {
+      initAudioContext();
+      const btnDot = document.getElementById('ambient-dot');
+      const btnLabel = document.getElementById('ambient-label');
+
+      if (!state.ambientOn) {
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+        masterGain.connect(audioCtx.destination);
+
+        // Yağmur gürültüsü (Brown/Pink noise filtresi)
+        const bufferSize = 2 * audioCtx.sampleRate;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let lastOut = 0.0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          output[i] = (lastOut + (0.02 * white)) / 1.02;
+          lastOut = output[i];
+          output[i] *= 2.5;
+        }
+        rainNode = audioCtx.createBufferSource();
+        rainNode.buffer = noiseBuffer;
+        rainNode.loop = true;
+
+        const rainFilter = audioCtx.createBiquadFilter();
+        rainFilter.type = 'bandpass';
+        rainFilter.frequency.value = 950;
+        rainFilter.Q.value = 0.7;
+
+        const rainGain = audioCtx.createGain();
+        rainGain.gain.value = 0.35;
+
+        rainNode.connect(rainFilter);
+        rainFilter.connect(rainGain);
+        rainGain.connect(masterGain);
+        rainNode.start();
+
+        // Düşük frekanslı gerilim atmosferi (Noir Drone)
+        droneOsc = audioCtx.createOscillator();
+        droneOsc.type = 'sine';
+        droneOsc.frequency.setValueAtTime(55, audioCtx.currentTime); // A1 derin bas
+        const droneGain = audioCtx.createGain();
+        droneGain.gain.value = 0.22;
+        droneOsc.connect(droneGain);
+        droneGain.connect(masterGain);
+        droneOsc.start();
+
+        state.ambientOn = true;
+        btnDot.classList.remove('bg-slate-600');
+        btnDot.classList.add('bg-noir-gold', 'animate-ping');
+        btnLabel.textContent = 'Yağmur & Gerilim Sesi: Açık';
+        showToast('Atmosfer Aktif', 'Gece yağmuru ve soruşturma gerilim fonu başlatıldı.');
+      } else {
+        if (rainNode) { try { rainNode.stop(); } catch (e) {} }
+        if (droneOsc) { try { droneOsc.stop(); } catch (e) {} }
+        state.ambientOn = false;
+        btnDot.classList.add('bg-slate-600');
+        btnDot.classList.remove('bg-noir-gold', 'animate-ping');
+        btnLabel.textContent = 'Yağmur & Gerilim Sesi: Kapalı';
+      }
+    }
+
+    // -----------------------------------------------------------
+    // 6. WEB SPEECH API (TÜRKÇE KARAKTER SESLENDİRME)
+    // -----------------------------------------------------------
+    function speakText(text, pitch = 1.0, rate = 0.95) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Seslendirme Uyarısı', 'Tarayıcınız sesli okuma özelliğini desteklemiyor.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'tr-TR';
+      utterance.pitch = pitch;
+      utterance.rate = rate;
+
+      const voices = window.speechSynthesis.getVoices();
+      const trVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('tr'));
+      if (trVoice) utterance.voice = trVoice;
+
+      const stopBtn = document.getElementById('btn-tts-stop');
+      utterance.onstart = () => stopBtn.classList.remove('hidden');
+      utterance.onend = () => stopBtn.classList.add('hidden');
+      utterance.onerror = () => stopBtn.classList.add('hidden');
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      document.getElementById('btn-tts-stop').classList.add('hidden');
+    }
+
+    function readCurrentEpisode() {
+      const ep = EPISODES[state.currentEpisode];
+      speakText(`Bölüm ${ep.id}. ${ep.title}. ${ep.text}`, 0.92, 0.94);
+    }
+
+    function readDetectiveNote() {
+      const ep = EPISODES[state.currentEpisode];
+      speakText(`Özel soruşturmacı notu: ${ep.detectiveNote}`, 0.72, 0.88);
+    }
+
+    // -----------------------------------------------------------
+    // 7. BİLDİRİM KUTUSU & SEKME GEÇİŞLERİ
+    // -----------------------------------------------------------
+    let toastTimer = null;
+    function showToast(title, msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-msg').textContent = msg;
+      box.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('translate-y-24', 'opacity-0');
+      }, 3400);
+    }
+
+    function switchTab(tabName) {
+      playClickSound();
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add('bg-noir-gold', 'text-noir-bg', 'font-semibold');
+          btn.classList.remove('text-slate-300', 'hover:bg-noir-panel');
+        } else {
+          btn.classList.remove('bg-noir-gold', 'text-noir-bg', 'font-semibold');
+          btn.classList.add('text-slate-300', 'hover:bg-noir-panel');
+        }
+      });
+
+      if (tabName === 'board') renderEvidenceBoard();
+      if (tabName === 'rooms') renderRooms();
+      if (tabName === 'interrogation') renderInterrogation();
+    }
+
+    // -----------------------------------------------------------
+    // 8. BÖLÜM LİSTESİ & OKUYUCU RENDER
+    // -----------------------------------------------------------
+    function renderEpisodes() {
+      const listEl = document.getElementById('episode-list');
+      listEl.innerHTML = EPISODES.map((ep, idx) => {
+        const active = idx === state.currentEpisode;
+        const hasClue = ep.clue && state.collectedClues.has(ep.clue.id);
+        return `
+          <button onclick="selectEpisode(${idx})" class="w-full text-left px-3 py-2.5 rounded-lg border transition flex items-center justify-between gap-2 ${
+            active
+              ? 'bg-noir-card border-noir-gold text-noir-paper gold-border-glow'
+              : 'bg-noir-bg/50 border-noir-border/70 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+          }">
+            <div class="truncate">
+              <span class="font-mono text-[11px] ${active ? 'text-noir-gold' : 'text-slate-500'}">BÖLÜM ${ep.id}</span>
+              <div class="text-xs sm:text-sm font-medium truncate">${ep.title}</div>
+            </div>
+            ${ep.clue ? `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded ${hasClue ? 'bg-noir-gold/20 text-noir-gold' : 'bg-noir-panel text-slate-500'}">${hasClue ? 'KANIT ✓' : 'İZ'}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      const ep = EPISODES[state.currentEpisode];
+      document.getElementById('ep-badge').textContent = `BÖLÜM ${ep.id} / 20`;
+      document.getElementById('ep-title').textContent = ep.title;
+      document.getElementById('ep-time-tag').textContent = `Saat Kaydı: ${ep.time}`;
+      document.getElementById('ep-text').textContent = ep.text;
+      document.getElementById('ep-detective-note').textContent = `"${ep.detectiveNote}"`;
+      document.getElementById('ep-progress-text').textContent = `Bölüm ${ep.id} / 20`;
+
+      const clueBox = document.getElementById('ep-clue-box');
+      if (ep.clue) {
+        clueBox.classList.remove('hidden');
+        document.getElementById('ep-clue-name').textContent = ep.clue.name;
+        document.getElementById('ep-clue-desc').textContent = `${ep.clue.room} — ${ep.clue.desc}`;
+        const btn = document.getElementById('ep-collect-btn');
+        if (state.collectedClues.has(ep.clue.id)) {
+          btn.textContent = 'Delil Panosuna Eklendi ✓';
+          btn.classList.add('opacity-60');
+        } else {
+          btn.textContent = 'Delil Panosuna Ekle';
+          btn.classList.remove('opacity-60');
+        }
+      } else {
+        clueBox.classList.add('hidden');
+      }
+
+      document.getElementById('btn-prev-ep').disabled = state.currentEpisode === 0;
+      document.getElementById('btn-next-ep').textContent =
+        state.currentEpisode === EPISODES.length - 1 ? 'Final Yüzleşmesine Geç →' : 'Sonraki Bölüm →';
+    }
+
+    function selectEpisode(idx) {
+      playClickSound();
+      state.currentEpisode = idx;
+      renderEpisodes();
+    }
+
+    function changeEpisode(delta) {
+      playClickSound();
+      const next = state.currentEpisode + delta;
+      if (next >= 0 && next < EPISODES.length) {
+        state.currentEpisode = next;
+        renderEpisodes();
+      } else if (next >= EPISODES.length) {
+        switchTab('final');
+      }
+    }
+
+    function collectEpisodeClue() {
+      playClickSound();
+      const ep = EPISODES[state.currentEpisode];
+      if (ep.clue && !state.collectedClues.has(ep.clue.id)) {
+        state.collectedClues.add(ep.clue.id);
+        updateClueCounter();
+        renderEpisodes();
+        showToast('Kanıt Kaydedildi', `${ep.clue.name} delil panosuna eklendi.`);
+      }
+    }
+
+    function unlockAllChapters() {
+      playClickSound();
+      showToast('Dosya Açık', '20 bölümün tamamı kronolojik sırayla incelemeye açıktır.');
+    }
+
+    function updateClueCounter() {
+      document.getElementById('clue-counter').textContent = `${state.collectedClues.size} / 12`;
+    }
+
+    // -----------------------------------------------------------
+    // 9. EV HARİTASI & ODA İNCELEMESİ RENDER
+    // -----------------------------------------------------------
+    function renderRooms() {
+      const grid = document.getElementById('room-grid');
+      grid.innerHTML = ROOMS.map(r => {
+        const active = r.id === state.selectedRoom;
+        return `
+          <button onclick="selectRoom('${r.id}')" class="text-left p-4 rounded-xl border transition ${
+            active
+              ? 'bg-noir-card border-noir-gold gold-border-glow'
+              : 'bg-noir-bg/60 border-noir-border hover:border-slate-600'
+          }">
+            <span class="font-mono text-[10px] uppercase tracking-wider text-noir-gold">${r.floor}</span>
+            <h3 class="font-serif text-lg font-bold text-noir-paper mt-0.5">${r.name}</h3>
+            <p class="text-xs text-slate-400 mt-1">İlgili Kişi: ${r.suspect}</p>
+          </button>
+        `;
+      }).join('');
+
+      const room = ROOMS.find(r => r.id === state.selectedRoom);
+      const detail = document.getElementById('room-detail-panel');
+      detail.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-noir-border">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-widest text-noir-gold">${room.floor} • Olay Yeri İnceleme Raporu</span>
+            <h3 class="font-serif text-2xl sm:text-3xl font-bold text-noir-paper mt-1">${room.name}</h3>
+          </div>
+          <button onclick="speakText('${room.name} raporu: ${room.summary}', 0.85, 0.94)" class="px-3.5 py-2 rounded-lg bg-noir-card hover:bg-noir-border border border-noir-gold/40 text-noir-gold text-xs font-medium self-start sm:self-auto">
+            🔊 Oda Raporunu Dinle
+          </button>
+        </div>
+        <p class="font-serif text-lg text-slate-200 mt-4 leading-relaxed">${room.summary}</p>
+        <div class="mt-5">
+          <h4 class="font-mono text-xs uppercase tracking-wider text-noir-gold mb-3">Bu Odadaki Somut Tespitler</h4>
+          <ul class="space-y-2">
+            ${room.findings.map(f => `
+              <li class="p-3 rounded-lg bg-noir-bg/70 border border-noir-border text-xs sm:text-sm text-slate-300 flex items-start gap-2.5">
+                <span class="text-noir-gold font-bold">◆</span>
+                <span>${f}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    function selectRoom(id) {
+      playClickSound();
+      state.selectedRoom = id;
+      renderRooms();
+    }
+
+    // -----------------------------------------------------------
+    // 10. SORGU ODASI (5 ŞÜPHELİ ÇAPRAZ SORGU) RENDER
+    // -----------------------------------------------------------
+    function renderInterrogation() {
+      const list = document.getElementById('suspect-list');
+      list.innerHTML = SUSPECTS.map(s => {
+        const active = s.id === state.selectedSuspect;
+        return `
+          <button onclick="selectSuspect('${s.id}')" class="w-full text-left p-3.5 rounded-xl border transition ${
+            active
+              ? 'bg-noir-card border-noir-gold gold-border-glow'
+              : 'bg-noir-bg/60 border-noir-border hover:border-slate-600'
+          }">
+            <div class="flex items-center justify-between">
+              <span class="font-serif text-lg font-bold text-noir-paper">${s.name}</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-noir-panel text-noir-gold border border-noir-border">${s.location}</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">${s.role}</p>
+          </button>
+        `;
+      }).join('');
+
+      const suspect = SUSPECTS.find(s => s.id === state.selectedSuspect);
+      const stage = document.getElementById('interrogation-stage');
+      stage.innerHTML = `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-noir-border">
+            <div>
+              <span class="font-mono text-xs uppercase tracking-widest text-noir-gold">Sorgu Kaydı • ${suspect.role}</span>
+              <h3 class="font-serif text-2xl sm:text-3xl font-bold text-noir-paper mt-1">${suspect.name}</h3>
+            </div>
+            <button onclick="speakText('${suspect.name} ifadesi: ${suspect.initialStatement}', ${suspect.voiceProfile.pitch}, ${suspect.voiceProfile.rate})" class="px-3.5 py-2 rounded-lg bg-noir-card hover:bg-noir-border border border-noir-gold/40 text-noir-gold text-xs font-medium self-start sm:self-auto">
+              🔊 İlk İfadeyi Dinle
+            </button>
+          </div>
+
+          <div class="bg-noir-bg/80 border border-noir-border rounded-xl p-4 sm:p-5">
+            <span class="font-mono text-[11px] uppercase tracking-wider text-slate-400">İlk İfade Özeti</span>
+            <p class="font-serif text-lg text-noir-paper mt-1.5 leading-relaxed">"${suspect.initialStatement}"</p>
+          </div>
+
+          <div>
+            <h4 class="font-mono text-xs uppercase tracking-wider text-noir-gold mb-3">Özel Soruşturmacı Çapraz Sorgu Soruları</h4>
+            <div class="space-y-3">
+              ${suspect.questions.map((item, qIdx) => {
+                const qKey = `${suspect.id}_${qIdx}`;
+                const asked = state.askedQuestions.has(qKey);
+                return `
+                  <div class="rounded-xl border ${asked ? 'border-noir-gold/50 bg-noir-card/90' : 'border-noir-border bg-noir-bg/50'} p-4 transition">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <p class="text-xs sm:text-sm font-semibold text-noir-paper">Soru ${qIdx + 1}: ${item.q}</p>
+                      <button onclick="askSuspectQuestion('${suspect.id}', ${qIdx})" class="px-3 py-1.5 rounded-lg text-xs font-mono shrink-0 ${
+                        asked
+                          ? 'bg-noir-panel text-noir-gold border border-noir-gold/40'
+                          : 'bg-noir-gold text-noir-bg font-bold hover:brightness-110'
+                      }">
+                        ${asked ? 'Tekrar Dinle 🔊' : 'Soruyu Yönelt'}
+                      </button>
+                    </div>
+                    ${asked ? `
+                      <div class="mt-3 pt-3 border-t border-noir-border/80 space-y-2">
+                        <p class="font-serif text-base text-slate-200 italic">"${item.a}"</p>
+                        <div class="inline-block px-2.5 py-1 rounded bg-red-950/40 border border-red-800/50 text-[11px] font-mono text-red-300">
+                          Soruşturmacı Tespiti: ${item.contradiction}
+                        </div>
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectSuspect(id) {
+      playClickSound();
+      state.selectedSuspect = id;
+      renderInterrogation();
+    }
+
+    function askSuspectQuestion(suspectId, qIdx) {
+      playClickSound();
+      const suspect = SUSPECTS.find(s => s.id === suspectId);
+      const qItem = suspect.questions[qIdx];
+      state.askedQuestions.add(`${suspectId}_${qIdx}`);
+      renderInterrogation();
+      speakText(qItem.a, suspect.voiceProfile.pitch, suspect.voiceProfile.rate);
+    }
+
+    // -----------------------------------------------------------
+    // 11. DELİL PANOSU RENDER
+    // -----------------------------------------------------------
+    function renderEvidenceBoard() {
+      const allClues = EPISODES.filter(e => e.clue).map(e => ({ ...e.clue, epId: e.id }));
+      const grid = document.getElementById('evidence-grid');
+      grid.innerHTML = allClues.map(c => {
+        const collected = state.collectedClues.has(c.id);
+        return `
+          <div class="p-4 rounded-xl border ${collected ? 'bg-noir-card border-noir-gold/50' : 'bg-noir-bg/50 border-noir-border opacity-70'}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-noir-gold">Bölüm ${c.epId} • ${c.room}</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded ${collected ? 'bg-noir-gold/20 text-noir-gold' : 'bg-noir-panel text-slate-500'}">
+                ${collected ? 'TOPLANDI' : 'DOSYADA'}
+              </span>
+            </div>
+            <h4 class="font-serif text-lg font-bold text-noir-paper mt-1">${c.name}</h4>
+            <p class="text-xs text-slate-400 mt-1 leading-relaxed">${c.desc}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function collectAllClues() {
+      playClickSound();
+      EPISODES.forEach(e => {
+        if (e.clue) state.collectedClues.add(e.clue.id);
+      });
+      updateClueCounter();
+      renderEvidenceBoard();
+      renderEpisodes();
+      showToast('Tüm Deliller Aktarıldı', '12 fiziksel kanıtın tamamı delil panosuna yerleştirildi.');
+    }
+
+    // -----------------------------------------------------------
+    // 12. FİNAL YÜZLEŞMESİ & DEDEKTİF ÇÖZÜMLEMESİ
+    // -----------------------------------------------------------
+    function selectVerdict(choice) {
+      playClickSound();
+      state.selectedVerdict = choice;
+      document.querySelectorAll('.verdict-btn').forEach(btn => {
+        if (btn.textContent.includes(choice) || (choice === 'Ortak / Kesin Kanıt Yok' && btn.textContent.includes('Çoklu Şüphe'))) {
+          btn.classList.add('border-noir-gold', 'bg-noir-panel', 'gold-border-glow');
+        } else {
+          btn.classList.remove('border-noir-gold', 'bg-noir-panel', 'gold-border-glow');
+        }
+      });
+      showToast('Karar Seçildi', `Seçiminiz: ${choice}`);
+    }
+
+    const FINAL_SPEECH_PARAGRAPHS = [
+      "Dinleyin... Bu evde kimse tamamen doğruyu söylemedi, ama her yalan aynı 20 dakikalık zaman aralığına işaret ediyor: Saat 19.50 ile 20.12 arasına.",
+      "Önce şüphelilerin çelişkilerini tek tek ortaya koyalım: Mert duvar saatini 20.15'te bıraktığını söyledi, ancak kapı zili kaydı 19.58'i gösteriyor. Üstelik getirdiği saatin arka kapağına '20.05' yazılı minik bir kâğıt sıkıştırılmıştı.",
+      "Sema Hanım bütün akşam kilerden çıkmadığını iddia etti; fakat tezgâhtaki bezde ıslak çamur ve tebeşir tozu vardı. Çekmecede bulunan kuru defne yaprağı kırıntısı ile ince beyaz toz mutfak temasını gösterirken, kilerdeki alt rafta duran reçel kavanozunun kapağı gevşek bırakılmış ve parmak izi kalmıştı.",
+      "Defne kulaklıkla müzik dinlediğini söyledi ama kulaklık kablosu masada sarılı duruyordu; üstelik defterinde çalışma odası kapısı ile pirinç anahtarın karakalem eskizi vardı. Tarık ise balkonda sigara içtiğini söyledi ama küllükteki iki izmarit soğuktu, yağmur vurmadığı halde küllük kenarı ıslaktı ve pencere pervazında taze bir çizik ile dışarıda ezilmiş sarmaşık dalı vardı.",
+      "Peki anahtar neden alındı? Pirinç anahtar evin kasasını değil, kilerin arkasındaki gizli bodrumda duran eski aile sandığını açıyordu. Sandığın içinde Kenan Bey'in yıllar önce sakladığı saat tamir defteri ve vasiyet notu vardı. Biri kitaplığın arkasında balmumu ile anahtarın kalıbını çıkarmaya çalıştı, ardından kilerdeki gizli bodrum kapısından aşağı indi; taş basamaklarda merdivendeki sedefli düğmeyle uyumlu iplik ve pirinç anahtarın kendisi bulundu.",
+      "Soruşturma Dürüstlüğü ve Kesin Kanıt Değerlendirmesi: Dosyadaki 20 bölüm incelendiğinde; mutfak izleri (defne yaprağı, un tozu, reçel lekesi), 19.58 zil kaydı, 20.05 notu, balmumu kalıbı ve bodrumdaki sedefli düğme ipliği olay örgüsünü açıkça kurmaktadır. Ancak hikâyede sedefli düğmenin kime ait olduğu (evdekilerin mevcut gömleklerinde eksik düğme bulunmadığı) ve şüphelilerden birinin doğrudan itirafı kesin olarak yer almadığından, tek bir kişiyi mutlak fail ilan etmek yerine tüm ev halkının vasiyet sandığı etrafında kesişen gizli hamleleri kayda geçirilmiştir."
+    ];
+
+    function revealFinalSpeech() {
+      playClickSound();
+      if (!state.selectedVerdict) {
+        showToast('Önce Tahmin Seçin', 'Lütfen yukarıdaki seçeneklerden soruşturma kararınızı işaretleyin.');
+        return;
+      }
+      const box = document.getElementById('final-report-box');
+      box.classList.remove('hidden');
+      document.getElementById('user-verdict-badge').textContent = `Sizin Kararınız: ${state.selectedVerdict}`;
+
+      const content = document.getElementById('final-speech-content');
+      content.innerHTML = FINAL_SPEECH_PARAGRAPHS.map((p, idx) => `
+        <p class="${idx === FINAL_SPEECH_PARAGRAPHS.length - 1 ? 'p-4 rounded-xl bg-noir-bg/90 border border-noir-gold/50 text-noir-paper font-sans text-sm sm:text-base' : ''}">
+          ${p}
+        </p>
+      `).join('');
+
+      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function speakFinalSpeech() {
+      const fullText = FINAL_SPEECH_PARAGRAPHS.join(' ');
+      speakText(fullText, 0.72, 0.88);
+    }
+
+    // -----------------------------------------------------------
+    // BAŞLANGIÇ YÜKLEMESİ
+    // -----------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      renderEpisodes();
+      renderRooms();
+      renderInterrogation();
+      renderEvidenceBoard();
+      updateClueCounter();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+    });
+  </script>
+</body>
+</html>
